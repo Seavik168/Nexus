@@ -1134,24 +1134,76 @@ export function MoreDotsIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
+/** Crisp team silhouette glyph (no outer frame) for colored team badges */
+export function TeamGlyphIcon({ className = "h-3.5 w-3.5" }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="5.4" r="2.6" fill="currentColor" />
+      <path
+        d="M3.2 13.15c.54-2.45 2.4-3.85 4.8-3.85s4.26 1.4 4.8 3.85a.65.65 0 0 1-.64.78H3.84a.65.65 0 0 1-.64-.78Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+/** Single-framed Linear-style team identity badge (avoids double-boxed icons) */
+export function TeamIdentityBadge({
+  size = "sm",
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md" | "lg";
+  className?: string;
+}) {
+  const frameClass =
+    size === "xs"
+      ? "size-[18px] rounded-[5px]"
+      : size === "md"
+        ? "size-7 rounded-[7px]"
+        : size === "lg"
+          ? "size-9 rounded-[9px]"
+          : "size-5 rounded-[5px]";
+
+  const glyphClass =
+    size === "xs"
+      ? "size-[11px]"
+      : size === "md"
+        ? "size-4"
+        : size === "lg"
+          ? "size-5"
+          : "size-3";
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex shrink-0 items-center justify-center bg-rose-500/[0.15] text-rose-500 ring-1 ring-inset ring-rose-500/45 transition-colors duration-150 dark:bg-rose-500/[0.18] dark:text-rose-400 dark:ring-rose-400/45 ${frameClass} ${className}`}
+    >
+      <TeamGlyphIcon className={glyphClass} />
+    </span>
+  );
+}
+
 export function TeamSquareIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
       <rect
-        x="2.25"
-        y="2.25"
-        width="11.5"
-        height="11.5"
-        rx="2.25"
+        x="2"
+        y="2"
+        width="12"
+        height="12"
+        rx="3"
         stroke="currentColor"
         strokeWidth="1.35"
       />
-      <circle cx="8" cy="6.25" r="1.65" fill="currentColor" />
+      <circle cx="8" cy="6.1" r="1.7" fill="currentColor" />
       <path
-        d="M5 11.4c.55-1.35 1.65-2.05 3-2.05s2.45.7 3 2.05"
-        stroke="currentColor"
-        strokeWidth="1.35"
-        strokeLinecap="round"
+        d="M4.85 11.75c.45-1.6 1.62-2.45 3.15-2.45s2.7.85 3.15 2.45a.45.45 0 0 1-.43.57H5.28a.45.45 0 0 1-.43-.57Z"
+        fill="currentColor"
       />
     </svg>
   );

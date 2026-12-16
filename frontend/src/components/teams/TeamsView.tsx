@@ -16,7 +16,7 @@ import {
   ShieldCheckIcon,
   StatusIcon,
   TagIcon,
-  TeamSquareIcon,
+  TeamGlyphIcon,
   TrashIcon,
   UsersGroupIcon,
   XIcon,
@@ -432,9 +432,9 @@ function TeamFormDialog({
           {/* Team Emblem + Name + Identifier */}
           <div className="flex items-start gap-3">
             <span
-              className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 ${colorMeta.badgeClass}`}
+              className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${colorMeta.badgeClass}`}
             >
-              <TeamSquareIcon className="size-5" />
+              <TeamGlyphIcon className="size-5" />
             </span>
 
             <div className="min-w-0 flex-1 space-y-1.5">
@@ -943,9 +943,9 @@ export function TeamsView({
             </button>
             <span className="text-[var(--plane-text-muted)]">›</span>
             <span
-              className={`flex size-6 shrink-0 items-center justify-center rounded-md ring-1 ${colorMeta.badgeClass}`}
+              className={`flex size-6 shrink-0 items-center justify-center rounded-md ring-1 ring-inset ${colorMeta.badgeClass}`}
             >
-              <TeamSquareIcon className="size-3.5" />
+              <TeamGlyphIcon className="size-3.5" />
             </span>
             <h1 className="truncate text-[13px] font-semibold text-[var(--plane-text)]">
               {openedTeam.name}
@@ -1571,9 +1571,9 @@ export function TeamsView({
                       className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     >
                       <span
-                        className={`flex size-7 shrink-0 items-center justify-center rounded-lg ring-1 ${colorMeta.badgeClass}`}
+                        className={`flex size-7 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${colorMeta.badgeClass}`}
                       >
-                        <TeamSquareIcon className="size-4" />
+                        <TeamGlyphIcon className="size-4" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
