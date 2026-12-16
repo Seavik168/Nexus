@@ -15,6 +15,7 @@ import {
   PlusIcon,
   SearchIcon,
   StarIcon,
+  TeamIdentityBadge,
   TeamSquareIcon,
   TrashIcon,
   UsersGroupIcon,
@@ -363,9 +364,7 @@ export function TeamHomeView({
       {/* Row 1: Linear Team Chrome Header (h-10) */}
       <header className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-[var(--plane-border)] px-4 sm:px-5">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex size-5 shrink-0 items-center justify-center rounded-[5px] bg-rose-500/15 text-rose-500 ring-1 ring-rose-500/35">
-            <TeamSquareIcon className="size-3.5" />
-          </span>
+          <TeamIdentityBadge size="sm" />
 
           <span className="truncate text-[13px] font-medium text-[var(--plane-text)]">
             {teamName}
@@ -599,9 +598,7 @@ export function TeamHomeView({
           <div className="animate-fade-up mx-auto w-full max-w-[1040px] space-y-6 px-5 py-8 sm:px-10 sm:py-10">
             {/* Team Identity Header */}
             <div className="space-y-2.5">
-              <span className="flex size-7 items-center justify-center rounded-md bg-rose-500/15 text-rose-500 ring-1 ring-rose-500/35">
-                <TeamSquareIcon className="size-4" />
-              </span>
+              <TeamIdentityBadge size="md" />
 
               <div className="space-y-1">
                 <h1 className="text-balance text-2xl font-semibold text-[var(--plane-text)] sm:text-[26px]">

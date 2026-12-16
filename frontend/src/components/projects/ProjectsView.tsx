@@ -16,7 +16,7 @@ import {
   ProjectProgressPie,
   SearchIcon,
   StarIcon,
-  TeamSquareIcon,
+  TeamIdentityBadge,
   TimelineIcon,
   TrashIcon,
   XIcon,
@@ -777,9 +777,7 @@ export function ProjectsView({
         <div className="flex min-w-0 items-center gap-2">
           {scope === "team" ? (
             <>
-              <span className="flex size-5 shrink-0 items-center justify-center rounded-[5px] bg-rose-500/15 text-rose-500 ring-1 ring-rose-500/25">
-                <TeamSquareIcon className="size-3.5" />
-              </span>
+              <TeamIdentityBadge size="sm" />
               <span className="truncate text-[13px] font-medium text-[var(--plane-text)]">
                 {teamName}
               </span>
