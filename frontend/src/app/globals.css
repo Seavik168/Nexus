@@ -406,6 +406,28 @@ body {
   }
 }
 
+@keyframes nexusSidebarSlotIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-6px, -4px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nexusMorePopoverIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 .nexus-orbit-slow {
   transform-box: fill-box;
   transform-origin: center;
@@ -483,6 +505,15 @@ body {
 
 .nexus-inbox-tray {
   animation: nexusInboxTray 5.2s ease-in-out infinite;
+}
+
+.nexus-sidebar-slot-in {
+  animation: nexusSidebarSlotIn 220ms var(--ease-out-expo) both;
+}
+
+.nexus-more-popover-in {
+  transform-origin: top left;
+  animation: nexusMorePopoverIn 180ms var(--ease-out-expo) both;
 }
 
 .nexus-hero-beat {
@@ -673,7 +704,9 @@ body {
   .nexus-cube-dock,
   .nexus-cube-edge-pulse,
   .nexus-cube-shadow,
-  .nexus-inbox-tray {
+  .nexus-inbox-tray,
+  .nexus-sidebar-slot-in,
+  .nexus-more-popover-in {
     animation: none !important;
   }
 

@@ -111,6 +111,8 @@ export function WorkspaceSidebar({
   );
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [lastPromotedOverflowId, setLastPromotedOverflowId] =
+    useState<WorkspaceSidebarItemId | null>(null);
 
   const menuRef = useRef<HTMLDivElement | null>(null);
   const moreRef = useRef<HTMLDivElement | null>(null);
@@ -255,6 +257,18 @@ export function WorkspaceSidebar({
   const overflowWorkspaceItems = allWorkspaceOrdered.filter(
     (item) => !item.visible,
   );
+  const activeOverflowItem =
+    overflowWorkspaceItems.find((item) => item.id === activeSection) ?? null;
+  const renderedOverflowItem =
+    activeOverflowItem ??
+    (lastPromotedOverflowId
+      ? (overflowWorkspaceItems.find(
+          (item) => item.id === lastPromotedOverflowId,
+        ) ?? null)
+      : null);
+  const remainingOverflowItems = overflowWorkspaceItems.filter(
+    (item) => item.id !== activeOverflowItem?.id,
+  );
 
   const teamItems: Array<{
     id: PlaneSection;
@@ -283,9 +297,7 @@ export function WorkspaceSidebar({
     },
   ];
 
-  const isMoreActive =
-    moreMenuOpen ||
-    overflowWorkspaceItems.some((item) => activeSection === item.id);
+  const isMoreActive = moreMenuOpen;
 
   return (
     <>
@@ -663,6 +675,39 @@ export function WorkspaceSidebar({
                     );
                   })}
 
+                  {/* Single Promoted Overflow Slot (Members / Teams animate into Workspace one at a time) */}
+                  {renderedOverflowItem && (
+                    <div
+                      className={`collapsible-grid ${activeOverflowItem ? "" : "!mt-0"}`}
+                      data-open={Boolean(activeOverflowItem)}
+                    >
+                      <div className="collapsible-inner">
+                        <button
+                          key={renderedOverflowItem.id}
+                          type="button"
+                          tabIndex={activeOverflowItem ? 0 : -1}
+                          aria-hidden={!activeOverflowItem}
+                          onClick={() => {
+                            setActiveNavScope("workspace");
+                            onSelectSection(renderedOverflowItem.id);
+                          }}
+                          className={`nexus-sidebar-slot-in group flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left transition duration-200 ${
+                            activeOverflowItem
+                              ? "bg-[var(--plane-elevated)] font-medium text-[var(--plane-text)] opacity-100"
+                              : "pointer-events-none text-[var(--plane-text-secondary)] opacity-0"
+                          }`}
+                        >
+                          <span className="text-[var(--plane-text)]">
+                            {renderedOverflowItem.icon}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-[13.5px] leading-5 tracking-[-0.008em]">
+                            {renderedOverflowItem.label}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   {/* ••• More Button + Floating Popover (Members, Teams, Customize sidebar...) */}
                   <div ref={moreRef} className="relative">
                     <button
@@ -677,9 +722,9 @@ export function WorkspaceSidebar({
                       }`}
                     >
                       <MoreDotsIcon
-                        className={`h-[16px] w-[16px] shrink-0 transition ${
+                        className={`h-[16px] w-[16px] shrink-0 transition-transform duration-150 ${
                           isMoreActive
-                            ? "text-[var(--plane-text)]"
+                            ? "scale-105 text-[var(--plane-text)]"
                             : "text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]"
                         }`}
                       />
@@ -691,27 +736,27 @@ export function WorkspaceSidebar({
                     {moreMenuOpen && (
                       <div
                         role="menu"
-                        className="animate-modal-in absolute top-[38px] left-0 z-50 w-[212px] overflow-hidden rounded-xl border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
+                        className="nexus-more-popover-in absolute top-[38px] left-0 z-50 w-[212px] overflow-hidden rounded-xl border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
                       >
-                        {overflowWorkspaceItems.length > 0 && (
+                        {remainingOverflowItems.length > 0 && (
                           <>
                             <div className="space-y-0.5">
-                              {overflowWorkspaceItems.map((item) => (
+                              {remainingOverflowItems.map((item) => (
                                 <button
                                   key={item.id}
                                   type="button"
                                   role="menuitem"
                                   onClick={() => {
+                                    setLastPromotedOverflowId(
+                                      item.id as WorkspaceSidebarItemId,
+                                    );
+                                    setActiveNavScope("workspace");
                                     setMoreMenuOpen(false);
                                     onSelectSection(item.id);
                                   }}
-                                  className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${
-                                    activeSection === item.id
-                                      ? "bg-[var(--plane-elevated)] text-[var(--plane-text)]"
-                                      : "text-[var(--plane-text)] hover:bg-[var(--plane-hover)]"
-                                  }`}
+                                  className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-[var(--plane-text)] transition duration-150 hover:bg-[var(--plane-hover)] active:scale-[0.98]"
                                 >
-                                  <span className="text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]">
+                                  <span className="text-[var(--plane-text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--plane-text)]">
                                     {item.icon}
                                   </span>
                                   <span>{item.label}</span>
@@ -729,9 +774,9 @@ export function WorkspaceSidebar({
                             setMoreMenuOpen(false);
                             onOpenCustomizeSidebar();
                           }}
-                          className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-[var(--plane-text)] transition hover:bg-[var(--plane-hover)]"
+                          className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-[var(--plane-text)] transition duration-150 hover:bg-[var(--plane-hover)] active:scale-[0.98]"
                         >
-                          <CustomizeIcon className="h-4 w-4 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
+                          <CustomizeIcon className="h-4 w-4 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
                           <span>Customize sidebar...</span>
                         </button>
                       </div>
@@ -742,7 +787,10 @@ export function WorkspaceSidebar({
             </div>
           ) : (
             <div className="space-y-0.5 border-t border-[var(--plane-border)] pt-2.5">
-              {workspaceItems.map((item) => {
+              {[
+                ...workspaceItems,
+                ...(activeOverflowItem ? [activeOverflowItem] : []),
+              ].map((item) => {
                 const active = activeSection === item.id;
                 return (
                   <button
@@ -752,6 +800,10 @@ export function WorkspaceSidebar({
                     title={item.label}
                     aria-label={item.label}
                     className={`flex h-8 w-full items-center justify-center rounded-lg transition ${
+                      item.id === activeOverflowItem?.id
+                        ? "nexus-sidebar-slot-in"
+                        : ""
+                    } ${
                       active
                         ? "bg-[var(--plane-elevated)] text-[var(--plane-text)]"
                         : "text-[var(--plane-text-muted)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
