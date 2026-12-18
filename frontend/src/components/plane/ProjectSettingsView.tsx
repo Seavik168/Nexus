@@ -31,7 +31,7 @@ import {
   getInitials,
   LABEL_COLOR_PRESETS,
 } from "@/lib/issue-meta";
-import type { PlaneTheme } from "@/lib/use-plane-theme";
+import type { PlaneTheme, ThemeTransitionOrigin } from "@/lib/use-plane-theme";
 import type {
   AuthMeResponse,
   UserSessionInfo,
@@ -47,7 +47,7 @@ interface ProjectSettingsViewProps {
   defaultTab?: SettingsTab;
   defaultPage?: SettingsPageId;
   theme: PlaneTheme;
-  onSetTheme: (theme: PlaneTheme) => void;
+  onSetTheme: (theme: PlaneTheme, origin?: ThemeTransitionOrigin) => void;
   authState: AuthMeResponse | null;
   users: TeamMember[];
   issues?: IssueSummary[];
@@ -461,7 +461,7 @@ function GeneralSettingsSection({
   onAuthChanged,
 }: {
   theme: PlaneTheme;
-  onSetTheme: (theme: PlaneTheme) => void;
+  onSetTheme: (theme: PlaneTheme, origin?: ThemeTransitionOrigin) => void;
   workspace: WorkspaceSummary | null;
   onAuthChanged: (next: AuthMeResponse | null) => void;
 }) {
@@ -677,8 +677,8 @@ function GeneralSettingsSection({
                 key={option}
                 type="button"
                 aria-pressed={theme === option}
-                onClick={() => onSetTheme(option)}
-                className={`h-7 rounded-md px-3.5 font-medium capitalize transition ${
+                onClick={(e) => onSetTheme(option, e)}
+                className={`h-7 rounded-md px-3.5 font-medium capitalize transition active:scale-[0.97] ${
                   theme === option
                     ? "bg-[var(--plane-elevated)] text-[var(--plane-text)] ring-1 ring-inset ring-[var(--plane-border-strong)]/60"
                     : "text-[var(--plane-text-secondary)] hover:text-[var(--plane-text)]"

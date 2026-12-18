@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { SettingsPageId } from "@/components/settings/settings-nav";
 import { API_BASE_URL } from "@/lib/api";
-import type { PlaneTheme } from "@/lib/use-plane-theme";
+import type { PlaneTheme, ThemeTransitionOrigin } from "@/lib/use-plane-theme";
 import type { WorkspaceSummary } from "@/types/auth";
 import type { IssueLabel, IssueSummary } from "@/types/issue";
 
@@ -138,7 +138,7 @@ interface SettingsFeaturePagesProps {
   workspace: WorkspaceSummary | null;
   teamName: string;
   theme: PlaneTheme;
-  onSetTheme: (theme: PlaneTheme) => void;
+  onSetTheme: (theme: PlaneTheme, origin?: ThemeTransitionOrigin) => void;
   membersCount: number;
   issues: IssueSummary[];
   labels: IssueLabel[];
@@ -259,8 +259,8 @@ export function SettingsFeaturePages({
                 <button
                   key={mode}
                   type="button"
-                  onClick={() => onSetTheme(mode)}
-                  className={`h-7 rounded-md px-3.5 font-medium capitalize transition ${
+                  onClick={(e) => onSetTheme(mode, e)}
+                  className={`h-7 rounded-md px-3.5 font-medium capitalize transition active:scale-[0.97] ${
                     theme === mode
                       ? "bg-[var(--plane-elevated)] text-[var(--plane-text)] ring-1 ring-inset ring-[var(--plane-border-strong)]/60"
                       : "text-[var(--plane-text-secondary)] hover:text-[var(--plane-text)]"

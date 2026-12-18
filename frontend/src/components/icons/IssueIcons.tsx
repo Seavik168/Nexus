@@ -797,13 +797,20 @@ export function TimelineIcon({ className = "h-4 w-4" }: IconProps) {
 
 export function SettingsIcon({ className = "h-4 w-4" }: IconProps) {
   return (
-    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-      <circle cx="8" cy="8" r="2.25" stroke="currentColor" strokeWidth="1.4" />
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
       <path
-        d="M8 2.25v1.3M8 12.45v1.3M2.25 8h1.3M12.45 8h1.3M3.93 3.93l.92.92M11.15 11.15l.92.92M12.07 3.93l-.92.92M4.85 11.15l-.92.92"
+        d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.95"
         strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle
+        cx="12"
+        cy="12"
+        r="3"
+        stroke="currentColor"
+        strokeWidth="1.95"
       />
     </svg>
   );
@@ -833,6 +840,75 @@ export function MoonIcon({ className = "h-4 w-4" }: IconProps) {
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+export function AnimatedThemeIcon({
+  theme,
+  className = "h-4 w-4",
+}: IconProps & { theme: "dark" | "light" }) {
+  const isDark = theme === "dark";
+
+  return (
+    <span
+      className={`relative inline-flex shrink-0 items-center justify-center ${className}`}
+      aria-hidden="true"
+    >
+      {/* Sun — visible in dark mode to invite switching to light */}
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        className={`absolute inset-0 h-full w-full transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+          isDark
+            ? "rotate-0 scale-100 opacity-100 group-hover/theme:rotate-12 group-hover/theme:scale-105"
+            : "rotate-90 scale-0 opacity-0"
+        }`}
+      >
+        <circle cx="8" cy="8" r="2.75" stroke="currentColor" strokeWidth="1.4" />
+        <path
+          d="M8 2v1.25M8 12.75V14M2 8h1.25M12.75 8H14M3.75 3.75l.9.9M11.35 11.35l.9.9M12.25 3.75l-.9.9M4.65 11.35l-.9.9"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      {/* Crescent Moon + subtle stars — visible in light mode to invite switching to dark */}
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        className={`absolute inset-0 h-full w-full transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+          isDark
+            ? "-rotate-90 scale-0 opacity-0"
+            : "rotate-0 scale-100 opacity-100 group-hover/theme:-rotate-12 group-hover/theme:scale-105"
+        }`}
+      >
+        <path
+          d="M12.75 9.65A5.15 5.15 0 0 1 6.35 3.25a5.15 5.15 0 1 0 6.4 6.4Z"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        <circle
+          cx="11.8"
+          cy="3.7"
+          r="0.7"
+          fill="currentColor"
+          className={`transition-all delay-75 duration-300 motion-reduce:transition-none ${
+            isDark ? "scale-0 opacity-0" : "scale-100 opacity-85"
+          }`}
+        />
+        <circle
+          cx="13.4"
+          cy="5.6"
+          r="0.45"
+          fill="currentColor"
+          className={`transition-all delay-150 duration-300 motion-reduce:transition-none ${
+            isDark ? "scale-0 opacity-0" : "scale-100 opacity-65"
+          }`}
+        />
+      </svg>
+    </span>
   );
 }
 

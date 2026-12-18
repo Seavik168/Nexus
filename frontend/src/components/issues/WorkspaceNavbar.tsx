@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   AgentPlaneIcon,
   AnalyticsIcon,
+  AnimatedThemeIcon,
   AutomationsIcon,
   BoardViewIcon,
   CalendarIcon,
@@ -19,7 +20,6 @@ import {
   ListViewIcon,
   MenuIcon,
   ModuleIcon,
-  MoonIcon,
   PageDocIcon,
   PlusIcon,
   PullRequestIcon,
@@ -29,7 +29,6 @@ import {
   SidebarPanelIcon,
   SpreadsheetIcon,
   StatusIcon,
-  SunIcon,
   TagIcon,
   TeamSquareIcon,
   TimelineIcon,
@@ -43,7 +42,7 @@ import {
   type WorkspaceProject,
 } from "@/components/plane/SidebarActionModals";
 import { ISSUE_STATUSES, STATUS_MAP } from "@/lib/issue-meta";
-import type { PlaneTheme } from "@/lib/use-plane-theme";
+import type { PlaneTheme, ThemeTransitionOrigin } from "@/lib/use-plane-theme";
 import type { IssueLabel, IssueStatus } from "@/types/issue";
 
 export const PROJECT_SUB_TABS: Array<{
@@ -192,7 +191,7 @@ interface WorkspaceNavbarProps {
   onStatusFilterChange: (status: IssueStatus | "all") => void;
   onLabelFilterChange: (labelId: string) => void;
   onLayoutModeChange: (mode: CommandViewMode) => void;
-  onToggleTheme: () => void;
+  onToggleTheme: (origin?: ThemeTransitionOrigin) => void;
   onRefresh: () => void;
   onOpenCommand: () => void;
   onOpenCreate: () => void;
@@ -560,20 +559,20 @@ export function WorkspaceNavbar({
           {/* Quick Theme Switcher */}
           <button
             type="button"
-            onClick={onToggleTheme}
+            onClick={(e) => onToggleTheme(e)}
             title={
               theme === "dark" ? "Switch to Light mode" : "Switch to Dark mode"
             }
             aria-label={
               theme === "dark" ? "Switch to Light mode" : "Switch to Dark mode"
             }
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+            className={`group/theme inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--plane-text-secondary)] transition duration-200 hover:bg-[var(--plane-hover)] active:scale-90 ${
+              theme === "dark"
+                ? "hover:text-amber-400"
+                : "hover:text-indigo-500"
+            }`}
           >
-            {theme === "dark" ? (
-              <SunIcon className="h-4 w-4" />
-            ) : (
-              <MoonIcon className="h-4 w-4" />
-            )}
+            <AnimatedThemeIcon theme={theme} className="h-4 w-4" />
           </button>
 
           {/* Refresh Data */}
