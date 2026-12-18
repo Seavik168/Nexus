@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   AgentPlaneIcon,
+  AnimatedThemeIcon,
   AutomationsIcon,
   ChevronDownIcon,
   ChevronRightIcon,
@@ -15,14 +16,12 @@ import {
   IntakeIcon,
   IssuesStackIcon,
   LayersIcon,
-  MoonIcon,
   MoreDotsIcon,
   PageDocIcon,
   PullRequestIcon,
   SearchIcon,
   SettingsIcon,
   SidebarPanelIcon,
-  SunIcon,
   TeamIdentityBadge,
   TeamSquareIcon,
   UserPlusIcon,
@@ -41,7 +40,7 @@ import type {
   WorkspaceSidebarItemId,
 } from "@/components/workspace/SidebarFeatureViews";
 import { getInitials } from "@/lib/issue-meta";
-import type { PlaneTheme } from "@/lib/use-plane-theme";
+import type { PlaneTheme, ThemeTransitionOrigin } from "@/lib/use-plane-theme";
 import type { AuthMeResponse } from "@/types/auth";
 
 export type PlaneSection =
@@ -82,7 +81,7 @@ interface WorkspaceSidebarProps {
     members: number;
   };
   onToggleCollapse: () => void;
-  onToggleTheme: () => void;
+  onToggleTheme: (origin?: ThemeTransitionOrigin) => void;
   onCloseMobile: () => void;
   onSelectSection: (section: PlaneSection) => void;
   onOpenCreateWorkItem: () => void;
@@ -538,18 +537,21 @@ export function WorkspaceSidebar({
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => {
+                  onClick={(e) => {
                     setWorkspaceMenuOpen(false);
-                    onToggleTheme();
+                    onToggleTheme(e);
                   }}
-                  className="group flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                  className="group group/theme flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] active:scale-[0.98]"
                 >
                   <span className="inline-flex items-center gap-2.5">
-                    {theme === "dark" ? (
-                      <SunIcon className="size-3.5 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
-                    ) : (
-                      <MoonIcon className="size-3.5 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
-                    )}
+                    <AnimatedThemeIcon
+                      theme={theme}
+                      className={`size-3.5 text-[var(--plane-text-muted)] transition-colors duration-200 ${
+                        theme === "dark"
+                          ? "group-hover/theme:text-amber-400"
+                          : "group-hover/theme:text-indigo-500"
+                      }`}
+                    />
                     <span>Appearance</span>
                   </span>
                   <span className="rounded-md bg-[var(--plane-elevated)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--plane-text-muted)]">
@@ -614,9 +616,9 @@ export function WorkspaceSidebar({
                 onClick={onOpenCreateWorkItem}
                 title="New work item (C)"
                 aria-label="Create new work item"
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-[var(--plane-border)] bg-[var(--plane-surface)] text-[var(--plane-text-secondary)] transition duration-150 hover:border-[var(--plane-accent)]/50 hover:bg-[var(--plane-accent-soft)] hover:text-[var(--plane-accent-text)] active:scale-[0.97]"
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg text-[var(--plane-text-muted)] transition duration-150 hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] active:scale-[0.97]"
               >
-                <ComposeIcon className="size-3.5" />
+                <ComposeIcon className="size-4" />
               </button>
             </>
           ) : (
@@ -626,9 +628,9 @@ export function WorkspaceSidebar({
                 onClick={onOpenCreateWorkItem}
                 title="New work item (C)"
                 aria-label="Create new work item"
-                className="flex size-8 items-center justify-center rounded-lg border border-[var(--plane-border)] bg-[var(--plane-surface)] text-[var(--plane-text-secondary)] transition hover:border-[var(--plane-accent)]/50 hover:bg-[var(--plane-accent-soft)] hover:text-[var(--plane-accent-text)]"
+                className="flex size-8 items-center justify-center rounded-lg text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
               >
-                <ComposeIcon className="size-3.5" />
+                <ComposeIcon className="size-4" />
               </button>
               <button
                 type="button"
@@ -1047,77 +1049,81 @@ export function WorkspaceSidebar({
 
           {!collapsed ? (
             <>
-              {/* Quick Utility Bar: Invite | Settings | Theme | Help (?) */}
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={onOpenInvitePeople}
-                  className="group flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md border border-[var(--plane-border)] bg-[var(--plane-canvas)]/70 px-2 text-[11.5px] font-medium text-[var(--plane-text-secondary)] transition hover:border-[var(--plane-border-strong)] hover:bg-[var(--plane-surface)] hover:text-[var(--plane-text)]"
-                >
-                  <UserPlusIcon className="size-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
-                  <span>Invite</span>
-                </button>
+              {/* Free, Borderless Utility Strip: Invite · Settings | Theme · Help (?) */}
+              <div className="flex items-center justify-between gap-1 px-0.5">
+                <div className="flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    onClick={onOpenInvitePeople}
+                    className="group inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] font-normal text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                  >
+                    <UserPlusIcon className="size-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                    <span>Invite</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => onSelectSection("settings")}
-                  className={`group flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md border px-2 text-[11.5px] font-medium transition ${
-                    activeSection === "settings"
-                      ? "border-[var(--plane-accent)]/40 bg-[var(--plane-accent-soft)] text-[var(--plane-accent-text)]"
-                      : "border-[var(--plane-border)] bg-[var(--plane-canvas)]/70 text-[var(--plane-text-secondary)] hover:border-[var(--plane-border-strong)] hover:bg-[var(--plane-surface)] hover:text-[var(--plane-text)]"
-                  }`}
-                >
-                  <SettingsIcon
-                    className={`size-3.5 transition ${
+                  <button
+                    type="button"
+                    onClick={() => onSelectSection("settings")}
+                    className={`group inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] transition ${
                       activeSection === "settings"
-                        ? "text-[var(--plane-accent-text)]"
-                        : "text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]"
+                        ? "bg-[var(--plane-elevated)] font-medium text-[var(--plane-text)]"
+                        : "font-normal text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                     }`}
-                  />
-                  <span>Settings</span>
-                </button>
+                  >
+                    <SettingsIcon
+                      className={`size-3.5 transition ${
+                        activeSection === "settings"
+                          ? "text-[var(--plane-accent-text)]"
+                          : "text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]"
+                      }`}
+                    />
+                    <span>Settings</span>
+                  </button>
+                </div>
 
-                <button
-                  type="button"
-                  onClick={onToggleTheme}
-                  title={
-                    theme === "dark"
-                      ? "Switch to light theme"
-                      : "Switch to dark theme"
-                  }
-                  aria-label="Toggle color theme"
-                  className="flex size-7 shrink-0 items-center justify-center rounded-md border border-[var(--plane-border)] bg-[var(--plane-canvas)]/70 text-[var(--plane-text-muted)] transition hover:border-[var(--plane-border-strong)] hover:bg-[var(--plane-surface)] hover:text-[var(--plane-text)]"
-                >
-                  {theme === "dark" ? (
-                    <SunIcon className="size-3.5" />
-                  ) : (
-                    <MoonIcon className="size-3.5" />
-                  )}
-                </button>
+                <div className="flex shrink-0 items-center gap-0.5">
+                  <button
+                    type="button"
+                    onClick={(e) => onToggleTheme(e)}
+                    title={
+                      theme === "dark"
+                        ? "Switch to light theme"
+                        : "Switch to dark theme"
+                    }
+                    aria-label="Toggle color theme"
+                    className={`group/theme flex size-7 items-center justify-center rounded-md text-[var(--plane-text-muted)] transition duration-200 hover:bg-[var(--plane-hover)] active:scale-90 ${
+                      theme === "dark"
+                        ? "hover:text-amber-400"
+                        : "hover:text-indigo-500"
+                    }`}
+                  >
+                    <AnimatedThemeIcon theme={theme} className="size-4" />
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => setHelpMenuOpen((prev) => !prev)}
-                  title="Help, shortcuts & what's new (⌘/)"
-                  aria-label="Help and what's new"
-                  aria-expanded={helpMenuOpen}
-                  aria-haspopup="menu"
-                  className={`flex size-7 shrink-0 items-center justify-center rounded-md border transition ${
-                    helpMenuOpen
-                      ? "border-[var(--plane-accent)]/45 bg-[var(--plane-accent-soft)] text-[var(--plane-accent-text)]"
-                      : "border-[var(--plane-border)] bg-[var(--plane-canvas)]/70 text-[var(--plane-text-muted)] hover:border-[var(--plane-border-strong)] hover:bg-[var(--plane-surface)] hover:text-[var(--plane-text)]"
-                  }`}
-                >
-                  <HelpQuestionIcon className="size-3.5" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setHelpMenuOpen((prev) => !prev)}
+                    title="Help, shortcuts & what's new (⌘/)"
+                    aria-label="Help and what's new"
+                    aria-expanded={helpMenuOpen}
+                    aria-haspopup="menu"
+                    className={`flex size-7 items-center justify-center rounded-md transition ${
+                      helpMenuOpen
+                        ? "bg-[var(--plane-elevated)] text-[var(--plane-text)]"
+                        : "text-[var(--plane-text-muted)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                    }`}
+                  >
+                    <HelpQuestionIcon className="size-4" />
+                  </button>
+                </div>
               </div>
 
-              {/* Sleek Account & Session Profile Pill */}
+              {/* Clean Borderless Account Row */}
               <button
                 type="button"
                 onClick={onOpenAuth}
                 aria-label="Account and workspace sessions"
-                className="group flex w-full items-center gap-2.5 rounded-lg border border-[var(--plane-border)]/80 bg-[var(--plane-canvas)]/60 px-2 py-1.5 text-left transition duration-150 hover:border-[var(--plane-border-strong)] hover:bg-[var(--plane-surface)]"
+                className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition duration-150 hover:bg-[var(--plane-hover)]"
               >
                 <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--plane-elevated)] text-[10.5px] font-semibold text-[var(--plane-text)] ring-1 ring-[var(--plane-border-strong)]">
                   {userInitials}
@@ -1143,20 +1149,20 @@ export function WorkspaceSidebar({
             <>
               <button
                 type="button"
-                onClick={onToggleTheme}
+                onClick={(e) => onToggleTheme(e)}
                 title={
                   theme === "dark"
                     ? "Switch to light theme"
                     : "Switch to dark theme"
                 }
                 aria-label="Toggle color theme"
-                className="flex h-8 w-full items-center justify-center rounded-lg text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                className={`group/theme flex h-8 w-full items-center justify-center rounded-lg text-[var(--plane-text-muted)] transition duration-200 hover:bg-[var(--plane-hover)] active:scale-90 ${
+                  theme === "dark"
+                    ? "hover:text-amber-400"
+                    : "hover:text-indigo-500"
+                }`}
               >
-                {theme === "dark" ? (
-                  <SunIcon className="size-4" />
-                ) : (
-                  <MoonIcon className="size-4" />
-                )}
+                <AnimatedThemeIcon theme={theme} className="size-4" />
               </button>
 
               <button
