@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CommentIcon,
   PlusIcon,
@@ -55,6 +55,10 @@ import { ReviewsView } from "@/components/reviews/ReviewsView";
 import { TeamHomeView } from "@/components/teams/TeamHomeView";
 import { TeamsView } from "@/components/teams/TeamsView";
 import { ViewsWorkspaceView } from "@/components/views/ViewsWorkspaceView";
+import {
+  HelpResourcesModal,
+  type HelpResourceModalId,
+} from "@/components/workspace/HelpResourcesPopover";
 import {
   CustomizeSidebarModal,
   DEFAULT_SIDEBAR_PREFS,
@@ -144,6 +148,7 @@ export function IssueWorkspace() {
 
   // Navigation & Multi-layout Controls (defaults to Home Dashboard after sign-in)
   const [activeSection, setActiveSection] = useState<PlaneSection>("home");
+  const [lastAppSection, setLastAppSection] = useState<PlaneSection>("home");
   const [layoutMode, setLayoutMode] = useState<WorkLayoutMode>("list");
   const [statusFilter, setStatusFilter] = useState<IssueStatus | "all">("all");
   const [labelFilter, setLabelFilter] = useState<string>("");
@@ -164,6 +169,9 @@ export function IssueWorkspace() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [membersRefreshToken, setMembersRefreshToken] = useState(0);
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [helpModal, setHelpModal] = useState<HelpResourceModalId | null>(null);
+  const gChordArmedRef = useRef(false);
+  const gChordTimerRef = useRef<number | null>(null);
   const [sidebarPrefs, setSidebarPrefs] =
     useState<SidebarPreferences>(DEFAULT_SIDEBAR_PREFS);
   const [authStatus, setAuthStatus] = useState<
@@ -383,12 +391,26 @@ export function IssueWorkspace() {
     };
   }, [router]);
 
-  // Global keyboard shortcuts: ⌘K, C, [, Esc
+  // Global keyboard shortcuts: ⌘K, ⌘/, C, [, G then K, Esc
   useEffect(() => {
+    function clearGChord() {
+      gChordArmedRef.current = false;
+      if (gChordTimerRef.current !== null) {
+        window.clearTimeout(gChordTimerRef.current);
+        gChordTimerRef.current = null;
+      }
+    }
+
     function handleKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCommandOpen((prev) => !prev);
+        return;
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.key === "/") {
+        e.preventDefault();
+        setHelpModal((prev) => (prev === "shortcuts" ? null : "shortcuts"));
         return;
       }
 
@@ -402,8 +424,49 @@ export function IssueWorkspace() {
 
       if (isEditable) return;
 
+      const lowerKey = e.key.toLowerCase();
+
       if (
-        e.key.toLowerCase() === "c" &&
+        lowerKey === "g" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !gChordArmedRef.current
+      ) {
+        gChordArmedRef.current = true;
+        if (gChordTimerRef.current !== null) {
+          window.clearTimeout(gChordTimerRef.current);
+        }
+        gChordTimerRef.current = window.setTimeout(() => {
+          gChordArmedRef.current = false;
+          gChordTimerRef.current = null;
+        }, 1200);
+        return;
+      }
+
+      if (
+        lowerKey === "k" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        gChordArmedRef.current
+      ) {
+        e.preventDefault();
+        clearGChord();
+        if (activeSection !== "settings") {
+          setLastAppSection(activeSection);
+        }
+        setActiveSection("settings");
+        setSelectedKey(null);
+        return;
+      }
+
+      if (gChordArmedRef.current) {
+        clearGChord();
+      }
+
+      if (
+        lowerKey === "c" &&
         !e.metaKey &&
         !e.ctrlKey &&
         !e.altKey
@@ -418,7 +481,9 @@ export function IssueWorkspace() {
         e.preventDefault();
         setSidebarCollapsed((prev) => !prev);
       } else if (e.key === "Escape") {
-        if (customizeOpen) {
+        if (helpModal) {
+          setHelpModal(null);
+        } else if (customizeOpen) {
           // Handled inside CustomizeSidebarModal so open dropdowns dismiss first
           return;
         } else if (createProjectOpen) {
@@ -439,10 +504,14 @@ export function IssueWorkspace() {
     }
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      clearGChord();
+    };
   }, [
     activeSection,
     authState?.user.id,
+    helpModal,
     customizeOpen,
     createProjectOpen,
     inviteOpen,
@@ -714,28 +783,52 @@ export function IssueWorkspace() {
 
   return (
     <div className="flex h-dvh overflow-hidden bg-[var(--plane-canvas)] text-[var(--plane-text)]">
-      {/* Linear-Style Workspace & Team Sidebar */}
-      <WorkspaceSidebar
-        collapsed={sidebarCollapsed}
-        mobileOpen={mobileRailOpen}
-        activeSection={activeSection}
-        prefs={sidebarPrefs}
-        authState={authState}
-        apiOnline={!issuesError}
-        theme={theme}
-        counts={sidebarCounts}
-        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
-        onToggleTheme={toggleTheme}
-        onCloseMobile={() => setMobileRailOpen(false)}
-        onSelectSection={(section) => {
-          setActiveSection(section);
-          setLabelFilter("");
-          if (section !== "work_items") {
-            setStatusFilter("all");
-          }
-          handleCloseDetail();
-          setMobileRailOpen(false);
-        }}
+      {activeSection === "settings" ? (
+        <ProjectSettingsView
+          key="settings-shell"
+          defaultPage="overview"
+          theme={theme}
+          onSetTheme={setTheme}
+          authState={authState}
+          users={users}
+          issues={issues}
+          workspaceLabels={workspaceLabels}
+          onLabelsChanged={() => loadWorkspaceLabels()}
+          onAuthChanged={handleAuthChanged}
+          onOpenAuth={() => setAuthModalOpen(true)}
+          onBackToApp={() => setActiveSection(lastAppSection)}
+          onOpenAppSection={(section) => {
+            setActiveSection(section);
+            handleCloseDetail();
+          }}
+        />
+      ) : (
+        <>
+          {/* Nexus Signature Workspace & Team Sidebar */}
+          <WorkspaceSidebar
+            collapsed={sidebarCollapsed}
+            mobileOpen={mobileRailOpen}
+            activeSection={activeSection}
+            prefs={sidebarPrefs}
+            authState={authState}
+            apiOnline={!issuesError}
+            theme={theme}
+            counts={sidebarCounts}
+            onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
+            onToggleTheme={toggleTheme}
+            onCloseMobile={() => setMobileRailOpen(false)}
+            onSelectSection={(section) => {
+              if (section === "settings") {
+                setLastAppSection(activeSection);
+              }
+              setActiveSection(section);
+              setLabelFilter("");
+              if (section !== "work_items") {
+                setStatusFilter("all");
+              }
+              handleCloseDetail();
+              setMobileRailOpen(false);
+            }}
         onOpenCreateWorkItem={() => {
           setCreateOpen(true);
           setCreateError(null);
@@ -747,6 +840,10 @@ export function IssueWorkspace() {
         }}
         onOpenCustomizeSidebar={() => {
           setCustomizeOpen(true);
+          setMobileRailOpen(false);
+        }}
+        onOpenHelpModal={(modal) => {
+          setHelpModal(modal);
           setMobileRailOpen(false);
         }}
         onOpenCommand={() => {
@@ -901,6 +998,7 @@ export function IssueWorkspace() {
                   handleCloseDetail();
                 }}
                 onOpenSettings={() => {
+                  setLastAppSection("home");
                   setActiveSection("settings");
                   handleCloseDetail();
                 }}
@@ -1131,19 +1229,6 @@ export function IssueWorkspace() {
                 issues={issues}
                 onSelectIssue={handleSelectIssue}
               />
-            ) : activeSection === "settings" ? (
-              <ProjectSettingsView
-                key="general-tab"
-                defaultTab="general"
-                theme={theme}
-                onSetTheme={setTheme}
-                authState={authState}
-                users={users}
-                workspaceLabels={workspaceLabels}
-                onLabelsChanged={() => loadWorkspaceLabels()}
-                onAuthChanged={handleAuthChanged}
-                onOpenAuth={() => setAuthModalOpen(true)}
-              />
             ) : filteredIssues.length === 0 ? (
               <div className="p-8">
                 <EmptyState
@@ -1364,6 +1449,8 @@ export function IssueWorkspace() {
           )}
         </div>
       </div>
+        </>
+      )}
 
       {/* Create Work Item Modal */}
       {createOpen && (
@@ -1554,6 +1641,9 @@ export function IssueWorkspace() {
           setStatusFilter(status);
         }}
         onOpenSettings={() => {
+          if (activeSection !== "settings") {
+            setLastAppSection(activeSection);
+          }
           setActiveSection("settings");
           handleCloseDetail();
         }}
@@ -1568,6 +1658,27 @@ export function IssueWorkspace() {
         authState={authState}
         onClose={() => setAuthModalOpen(false)}
         onAuthChanged={(next) => setAuthState(next)}
+      />
+
+      {/* Help, Shortcuts, Status & What's New Modal */}
+      <HelpResourcesModal
+        modalId={helpModal}
+        apiOnline={!issuesError}
+        workspaceName={authState?.workspaces[0]?.name ?? "Nexus Engineering"}
+        userEmail={authState?.user.email ?? null}
+        onClose={() => setHelpModal(null)}
+        onOpenDocuments={() => {
+          setActiveSection("pages");
+          handleCloseDetail();
+        }}
+        onOpenTeamHome={() => {
+          setActiveSection("team_home");
+          handleCloseDetail();
+        }}
+        onOpenProjects={() => {
+          setActiveSection("projects");
+          handleCloseDetail();
+        }}
       />
     </div>
   );

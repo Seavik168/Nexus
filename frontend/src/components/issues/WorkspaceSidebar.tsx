@@ -30,6 +30,11 @@ import {
   XIcon,
 } from "@/components/icons/IssueIcons";
 import { NexusLogo } from "@/components/icons/NexusLogo";
+import {
+  HelpQuestionIcon,
+  HelpResourcesPopover,
+  type HelpResourceModalId,
+} from "@/components/workspace/HelpResourcesPopover";
 import type {
   PersonalSidebarItemId,
   SidebarPreferences,
@@ -83,6 +88,7 @@ interface WorkspaceSidebarProps {
   onOpenCreateWorkItem: () => void;
   onOpenInvitePeople: () => void;
   onOpenCustomizeSidebar: () => void;
+  onOpenHelpModal: (modal: HelpResourceModalId) => void;
   onOpenCommand: () => void;
   onOpenAuth: () => void;
 }
@@ -103,6 +109,7 @@ export function WorkspaceSidebar({
   onOpenCreateWorkItem,
   onOpenInvitePeople,
   onOpenCustomizeSidebar,
+  onOpenHelpModal,
   onOpenCommand,
   onOpenAuth,
 }: WorkspaceSidebarProps) {
@@ -114,11 +121,13 @@ export function WorkspaceSidebar({
   );
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [helpMenuOpen, setHelpMenuOpen] = useState(false);
   const [lastPromotedOverflowId, setLastPromotedOverflowId] =
     useState<WorkspaceSidebarItemId | null>(null);
 
   const menuRef = useRef<HTMLDivElement | null>(null);
   const moreRef = useRef<HTMLDivElement | null>(null);
+  const helpRef = useRef<HTMLDivElement | null>(null);
 
   const workspaceName = authState?.workspaces[0]?.name ?? "Nexus Engineering";
   const workspaceRole = authState?.workspaces[0]?.role ?? null;
@@ -161,6 +170,24 @@ export function WorkspaceSidebar({
       window.removeEventListener("keydown", handleEsc);
     };
   }, [moreMenuOpen]);
+
+  useEffect(() => {
+    if (!helpMenuOpen) return;
+    function handleOutsideClick(e: MouseEvent) {
+      if (helpRef.current && !helpRef.current.contains(e.target as Node)) {
+        setHelpMenuOpen(false);
+      }
+    }
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setHelpMenuOpen(false);
+    }
+    window.addEventListener("mousedown", handleOutsideClick);
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      window.removeEventListener("mousedown", handleOutsideClick);
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, [helpMenuOpen]);
 
   type SidebarNavItem = {
     id: PlaneSection;
@@ -1004,13 +1031,23 @@ export function WorkspaceSidebar({
 
         {/* Signature Nexus Bottom Profile & Utility Dock */}
         <div
-          className={`shrink-0 border-t border-[var(--plane-border)] bg-[var(--plane-sidebar)] ${
+          ref={helpRef}
+          className={`relative shrink-0 border-t border-[var(--plane-border)] bg-[var(--plane-sidebar)] ${
             collapsed ? "space-y-1.5 px-2 py-2.5" : "space-y-2 p-2.5"
           }`}
         >
+          <HelpResourcesPopover
+            open={helpMenuOpen}
+            collapsed={collapsed}
+            apiOnline={apiOnline}
+            onClose={() => setHelpMenuOpen(false)}
+            onOpenModal={onOpenHelpModal}
+            onOpenSettings={() => onSelectSection("settings")}
+          />
+
           {!collapsed ? (
             <>
-              {/* Quick Utility Bar: Invite | Settings | Theme */}
+              {/* Quick Utility Bar: Invite | Settings | Theme | Help (?) */}
               <div className="flex items-center gap-1">
                 <button
                   type="button"
@@ -1056,6 +1093,22 @@ export function WorkspaceSidebar({
                   ) : (
                     <MoonIcon className="size-3.5" />
                   )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setHelpMenuOpen((prev) => !prev)}
+                  title="Help, shortcuts & what's new (⌘/)"
+                  aria-label="Help and what's new"
+                  aria-expanded={helpMenuOpen}
+                  aria-haspopup="menu"
+                  className={`flex size-7 shrink-0 items-center justify-center rounded-md border transition ${
+                    helpMenuOpen
+                      ? "border-[var(--plane-accent)]/45 bg-[var(--plane-accent-soft)] text-[var(--plane-accent-text)]"
+                      : "border-[var(--plane-border)] bg-[var(--plane-canvas)]/70 text-[var(--plane-text-muted)] hover:border-[var(--plane-border-strong)] hover:bg-[var(--plane-surface)] hover:text-[var(--plane-text)]"
+                  }`}
+                >
+                  <HelpQuestionIcon className="size-3.5" />
                 </button>
               </div>
 
@@ -1119,7 +1172,7 @@ export function WorkspaceSidebar({
               <button
                 type="button"
                 onClick={() => onSelectSection("settings")}
-                title="Settings"
+                title="Settings (G then K)"
                 aria-label="Settings"
                 className={`flex h-8 w-full items-center justify-center rounded-lg transition ${
                   activeSection === "settings"
@@ -1128,6 +1181,22 @@ export function WorkspaceSidebar({
                 }`}
               >
                 <SettingsIcon className="size-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setHelpMenuOpen((prev) => !prev)}
+                title="Help, shortcuts & what's new (⌘/)"
+                aria-label="Help and what's new"
+                aria-expanded={helpMenuOpen}
+                aria-haspopup="menu"
+                className={`flex h-8 w-full items-center justify-center rounded-lg transition ${
+                  helpMenuOpen
+                    ? "bg-[var(--plane-elevated)] text-[var(--plane-accent-text)] ring-1 ring-inset ring-[var(--plane-border)]"
+                    : "text-[var(--plane-text-muted)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                }`}
+              >
+                <HelpQuestionIcon className="size-4" />
               </button>
 
               <button
