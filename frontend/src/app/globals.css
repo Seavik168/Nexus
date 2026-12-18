@@ -428,6 +428,17 @@ body {
   }
 }
 
+@keyframes nexusHelpPopoverIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 .nexus-orbit-slow {
   transform-box: fill-box;
   transform-origin: center;
@@ -514,6 +525,11 @@ body {
 .nexus-more-popover-in {
   transform-origin: top left;
   animation: nexusMorePopoverIn 180ms var(--ease-out-expo) both;
+}
+
+.nexus-help-popover-in {
+  transform-origin: bottom left;
+  animation: nexusHelpPopoverIn 180ms var(--ease-out-expo) both;
 }
 
 .nexus-hero-beat {
@@ -706,7 +722,8 @@ body {
   .nexus-cube-shadow,
   .nexus-inbox-tray,
   .nexus-sidebar-slot-in,
-  .nexus-more-popover-in {
+  .nexus-more-popover-in,
+  .nexus-help-popover-in {
     animation: none !important;
   }
 
