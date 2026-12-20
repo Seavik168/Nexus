@@ -16,6 +16,7 @@ import {
   type SettingsPageId,
 } from "@/components/settings/settings-nav";
 import { SettingsFeaturePages } from "@/components/settings/SettingsFeaturePages";
+import { WorkspaceOverviewSection } from "@/components/settings/WorkspaceOverviewSection";
 import { ErrorBanner } from "@/components/ui/StateViews";
 import {
   API_BASE_URL,
@@ -405,7 +406,21 @@ export function ProjectSettingsView({
         {/* Scrollable Content Column */}
         <main className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[720px] px-5 py-8 sm:px-10 sm:py-10">
-            {activePage === "admin_general" ? (
+            {activePage === "overview" ? (
+              <WorkspaceOverviewSection
+                key={activeWorkspace?.id ?? "default-ws"}
+                workspace={activeWorkspace}
+                teamName={teamName}
+                theme={theme}
+                onSetTheme={onSetTheme}
+                membersCount={users.length}
+                issues={issues}
+                labels={workspaceLabels}
+                onAuthChanged={onAuthChanged}
+                onOpenAuth={onOpenAuth}
+                onNavigatePage={setActivePage}
+              />
+            ) : activePage === "admin_general" ? (
               <GeneralSettingsSection
                 key={activeWorkspace?.id ?? "default-ws"}
                 theme={theme}
@@ -436,8 +451,6 @@ export function ProjectSettingsView({
                 pageId={activePage}
                 workspace={activeWorkspace}
                 teamName={teamName}
-                theme={theme}
-                onSetTheme={onSetTheme}
                 membersCount={users.length}
                 issues={issues}
                 labels={workspaceLabels}
