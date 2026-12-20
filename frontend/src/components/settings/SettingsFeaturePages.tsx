@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import type { SettingsPageId } from "@/components/settings/settings-nav";
 import { API_BASE_URL } from "@/lib/api";
-import type { PlaneTheme, ThemeTransitionOrigin } from "@/lib/use-plane-theme";
 import type { WorkspaceSummary } from "@/types/auth";
 import type { IssueLabel, IssueSummary } from "@/types/issue";
 
@@ -137,8 +136,6 @@ interface SettingsFeaturePagesProps {
   pageId: SettingsPageId;
   workspace: WorkspaceSummary | null;
   teamName: string;
-  theme: PlaneTheme;
-  onSetTheme: (theme: PlaneTheme, origin?: ThemeTransitionOrigin) => void;
   membersCount: number;
   issues: IssueSummary[];
   labels: IssueLabel[];
@@ -152,8 +149,6 @@ export function SettingsFeaturePages({
   pageId,
   workspace,
   teamName,
-  theme,
-  onSetTheme,
   membersCount,
   issues,
   labels,
@@ -203,134 +198,6 @@ export function SettingsFeaturePages({
     } catch {
       // Ignore clipboard failure
     }
-  }
-
-  /* --------------------------- OVERVIEW PAGE ------------------------------ */
-  if (pageId === "overview") {
-    return (
-      <div className="space-y-8">
-        <div>
-          <h1 className="text-balance text-lg font-semibold text-[var(--plane-text)]">
-            {wsName}
-          </h1>
-          <p className="mt-1 text-pretty text-xs text-[var(--plane-text-muted)]">
-            Workspace settings overview · /{wsSlug}
-          </p>
-        </div>
-
-        {/* Clean Stats Row */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[
-            { label: "Members", value: String(membersCount) },
-            { label: "Issues", value: String(issues.length) },
-            { label: "Labels", value: String(labels.length) },
-            { label: "Role", value: workspace?.role ?? "Owner" },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)] px-4 py-3"
-            >
-              <p className="text-[11px] text-[var(--plane-text-muted)]">
-                {stat.label}
-              </p>
-              <p className="mt-1 font-mono text-base font-semibold capitalize tabular-nums text-[var(--plane-text)]">
-                {stat.value}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Quick Appearance Row */}
-        <section className="space-y-2.5">
-          <h2 className="text-xs font-medium text-[var(--plane-text-secondary)]">
-            Appearance
-          </h2>
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)] px-4 py-3.5">
-            <div>
-              <p className="text-[13px] font-medium text-[var(--plane-text)]">
-                Interface theme
-              </p>
-              <p className="mt-0.5 text-xs text-[var(--plane-text-muted)]">
-                Switch between Dark and Light appearance across Nexus.
-              </p>
-            </div>
-            <div className="inline-flex rounded-lg border border-[var(--plane-border)] bg-[var(--plane-canvas)] p-0.5 text-xs">
-              {(["dark", "light"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={(e) => onSetTheme(mode, e)}
-                  className={`h-7 rounded-md px-3.5 font-medium capitalize transition active:scale-[0.97] ${
-                    theme === mode
-                      ? "bg-[var(--plane-elevated)] text-[var(--plane-text)] ring-1 ring-inset ring-[var(--plane-border-strong)]/60"
-                      : "text-[var(--plane-text-secondary)] hover:text-[var(--plane-text)]"
-                  }`}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Quick Navigation Directory */}
-        <section className="space-y-2.5">
-          <h2 className="text-xs font-medium text-[var(--plane-text-secondary)]">
-            Quick access
-          </h2>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {(
-              [
-                {
-                  id: "admin_general",
-                  title: "General",
-                  desc: "Rename workspace, edit description, and configure defaults.",
-                },
-                {
-                  id: "admin_members",
-                  title: "Members",
-                  desc: "Invite teammates and manage Owner, Admin, and Member roles.",
-                },
-                {
-                  id: "issue_labels",
-                  title: "Issue labels",
-                  desc: "Create, color-code, and clean up workspace issue labels.",
-                },
-                {
-                  id: "admin_security",
-                  title: "Security & sessions",
-                  desc: "Inspect active devices, rotate tokens, or revoke access.",
-                },
-                {
-                  id: "integrations_github",
-                  title: "GitHub integration",
-                  desc: "Auto-link pull requests, branch names, and issue transitions.",
-                },
-                {
-                  id: "admin_import_export",
-                  title: "Import & export",
-                  desc: "Export live workspace issues and labels as structured JSON.",
-                },
-              ] as Array<{ id: SettingsPageId; title: string; desc: string }>
-            ).map((card) => (
-              <button
-                key={card.id}
-                type="button"
-                onClick={() => onNavigatePage(card.id)}
-                className="group rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)] p-4 text-left transition hover:border-[var(--plane-border-strong)] hover:bg-[var(--plane-hover)]"
-              >
-                <p className="text-[13px] font-medium text-[var(--plane-text)] group-hover:text-[var(--plane-accent-text)]">
-                  {card.title}
-                </p>
-                <p className="mt-1 text-pretty text-xs text-[var(--plane-text-muted)]">
-                  {card.desc}
-                </p>
-              </button>
-            ))}
-          </div>
-        </section>
-      </div>
-    );
   }
 
   /* ------------------------- ISSUES: TEMPLATES ---------------------------- */
