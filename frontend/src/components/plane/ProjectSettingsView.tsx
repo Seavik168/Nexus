@@ -15,6 +15,8 @@ import {
   SETTINGS_OVERVIEW_ITEM,
   type SettingsPageId,
 } from "@/components/settings/settings-nav";
+import { IssueLabelsSection } from "@/components/settings/IssueLabelsSection";
+import { ProjectLabelsSection } from "@/components/settings/ProjectLabelsSection";
 import { SettingsFeaturePages } from "@/components/settings/SettingsFeaturePages";
 import { WorkspaceOverviewSection } from "@/components/settings/WorkspaceOverviewSection";
 import { ErrorBanner } from "@/components/ui/StateViews";
@@ -22,15 +24,12 @@ import {
   API_BASE_URL,
   authApi,
   getErrorMessage,
-  getFieldErrors,
-  labelsApi,
   workspacesApi,
 } from "@/lib/api";
 import {
   formatRelativeTime,
   formatShortDate,
   getInitials,
-  LABEL_COLOR_PRESETS,
 } from "@/lib/issue-meta";
 import type { PlaneTheme, ThemeTransitionOrigin } from "@/lib/use-plane-theme";
 import type {
@@ -405,60 +404,64 @@ export function ProjectSettingsView({
 
         {/* Scrollable Content Column */}
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[720px] px-5 py-8 sm:px-10 sm:py-10">
-            {activePage === "overview" ? (
-              <WorkspaceOverviewSection
-                key={activeWorkspace?.id ?? "default-ws"}
-                workspace={activeWorkspace}
-                teamName={teamName}
-                theme={theme}
-                onSetTheme={onSetTheme}
-                membersCount={users.length}
-                issues={issues}
-                labels={workspaceLabels}
-                onAuthChanged={onAuthChanged}
-                onOpenAuth={onOpenAuth}
-                onNavigatePage={setActivePage}
-              />
-            ) : activePage === "admin_general" ? (
-              <GeneralSettingsSection
-                key={activeWorkspace?.id ?? "default-ws"}
-                theme={theme}
-                onSetTheme={onSetTheme}
-                workspace={activeWorkspace}
-                onAuthChanged={onAuthChanged}
-              />
-            ) : activePage === "admin_members" ? (
-              <MembersSettingsSection
-                authState={authState}
-                workspace={activeWorkspace}
-                users={users}
-                onOpenAuth={onOpenAuth}
-              />
-            ) : activePage === "issue_labels" ? (
-              <LabelsManagerSection
-                labels={workspaceLabels}
-                onLabelsChanged={onLabelsChanged}
-              />
-            ) : activePage === "admin_security" ? (
-              <SessionsSecuritySection
-                authState={authState}
-                onAuthChanged={onAuthChanged}
-                onOpenAuth={onOpenAuth}
-              />
-            ) : (
-              <SettingsFeaturePages
-                pageId={activePage}
-                workspace={activeWorkspace}
-                teamName={teamName}
-                membersCount={users.length}
-                issues={issues}
-                labels={workspaceLabels}
-                onNavigatePage={setActivePage}
-                onOpenAppSection={onOpenAppSection}
-              />
-            )}
-          </div>
+          {activePage === "project_labels" ? (
+            <ProjectLabelsSection workspaceId={activeWorkspace?.id ?? null} />
+          ) : (
+            <div className="mx-auto w-full max-w-[720px] px-5 py-8 sm:px-10 sm:py-10">
+              {activePage === "overview" ? (
+                <WorkspaceOverviewSection
+                  key={activeWorkspace?.id ?? "default-ws"}
+                  workspace={activeWorkspace}
+                  teamName={teamName}
+                  theme={theme}
+                  onSetTheme={onSetTheme}
+                  membersCount={users.length}
+                  issues={issues}
+                  labels={workspaceLabels}
+                  onAuthChanged={onAuthChanged}
+                  onOpenAuth={onOpenAuth}
+                  onNavigatePage={setActivePage}
+                />
+              ) : activePage === "admin_general" ? (
+                <GeneralSettingsSection
+                  key={activeWorkspace?.id ?? "default-ws"}
+                  theme={theme}
+                  onSetTheme={onSetTheme}
+                  workspace={activeWorkspace}
+                  onAuthChanged={onAuthChanged}
+                />
+              ) : activePage === "admin_members" ? (
+                <MembersSettingsSection
+                  authState={authState}
+                  workspace={activeWorkspace}
+                  users={users}
+                  onOpenAuth={onOpenAuth}
+                />
+              ) : activePage === "issue_labels" ? (
+                <IssueLabelsSection
+                  labels={workspaceLabels}
+                  onLabelsChanged={onLabelsChanged}
+                />
+              ) : activePage === "admin_security" ? (
+                <SessionsSecuritySection
+                  authState={authState}
+                  onAuthChanged={onAuthChanged}
+                  onOpenAuth={onOpenAuth}
+                />
+              ) : (
+                <SettingsFeaturePages
+                  pageId={activePage}
+                  workspace={activeWorkspace}
+                  teamName={teamName}
+                  membersCount={users.length}
+                  issues={issues}
+                  labels={workspaceLabels}
+                  onNavigatePage={setActivePage}
+                  onOpenAppSection={onOpenAppSection}
+                />
+              )}
+            </div>
+          )}
         </main>
       </div>
     </div>
@@ -1117,274 +1120,6 @@ function WorkspaceMembersLiveList({
                       >
                         {member.role}
                       </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------- LIVE: ISSUE LABELS ----------------------------- */
-
-function LabelsManagerSection({
-  labels,
-  onLabelsChanged,
-}: {
-  labels: IssueLabel[];
-  onLabelsChanged: () => Promise<void>;
-}) {
-  const [search, setSearch] = useState("");
-  const [createOpen, setCreateOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [color, setColor] = useState(LABEL_COLOR_PRESETS[0]);
-  const [creating, setCreating] = useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
-  const [deletingId, setDeletingId] = useState<number | null>(null);
-  const [error, setError] = useState<{
-    message: string;
-    details: string[];
-  } | null>(null);
-
-  const visibleLabels = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return labels;
-    return labels.filter(
-      (l) =>
-        l.name.toLowerCase().includes(q) ||
-        (l.description?.toLowerCase().includes(q) ?? false),
-    );
-  }, [labels, search]);
-
-  async function handleCreateLabel(e: React.FormEvent) {
-    e.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setError({ message: "Label name is required.", details: [] });
-      return;
-    }
-    setError(null);
-    setCreating(true);
-    try {
-      await labelsApi.create({
-        name: trimmed,
-        color,
-        description: description.trim() || null,
-      });
-      setName("");
-      setDescription("");
-      setCreateOpen(false);
-      await onLabelsChanged();
-    } catch (err) {
-      setError({
-        message: getErrorMessage(err),
-        details: getFieldErrors(err),
-      });
-    } finally {
-      setCreating(false);
-    }
-  }
-
-  async function handleDelete(labelId: number) {
-    setError(null);
-    setDeletingId(labelId);
-    try {
-      await labelsApi.remove(labelId);
-      setConfirmDeleteId(null);
-      await onLabelsChanged();
-    } catch (err) {
-      setError({
-        message: getErrorMessage(err),
-        details: getFieldErrors(err),
-      });
-    } finally {
-      setDeletingId(null);
-    }
-  }
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-balance text-base font-semibold text-[var(--plane-text)]">
-            Issue labels
-          </h1>
-          <p className="mt-1 text-pretty text-xs text-[var(--plane-text-muted)]">
-            Categorize and filter work items across teams and projects.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setCreateOpen((prev) => !prev)}
-          className="inline-flex h-8 items-center rounded-lg bg-[var(--plane-accent)] px-3.5 text-xs font-medium text-white transition hover:bg-[var(--plane-accent-hover)]"
-        >
-          {createOpen ? "Cancel" : "New label"}
-        </button>
-      </div>
-
-      {error && (
-        <ErrorBanner
-          compact
-          message={error.message}
-          details={error.details}
-          onDismiss={() => setError(null)}
-        />
-      )}
-
-      {createOpen && (
-        <form
-          onSubmit={handleCreateLabel}
-          className="animate-modal-in space-y-3.5 rounded-xl border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] p-4"
-        >
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoFocus
-              required
-              placeholder="Label name (e.g. Performance)"
-              aria-label="Label name"
-              className="h-8 rounded-lg border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-3 text-xs text-[var(--plane-text)] placeholder:text-[var(--plane-text-muted)] focus:border-[var(--plane-accent)] focus:outline-none"
-            />
-            <input
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Optional description"
-              aria-label="Label description"
-              className="h-8 rounded-lg border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-3 text-xs text-[var(--plane-text)] placeholder:text-[var(--plane-text-muted)] focus:border-[var(--plane-accent)] focus:outline-none"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--plane-text)]">
-                <span
-                  className="size-2 rounded-full"
-                  style={{ backgroundColor: color }}
-                />
-                <span>{name.trim() || "Preview"}</span>
-              </span>
-
-              <div className="flex items-center gap-1.5">
-                {LABEL_COLOR_PRESETS.map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setColor(preset)}
-                    aria-label={`Select color ${preset}`}
-                    className={`size-4.5 rounded-full transition ${
-                      color === preset
-                        ? "scale-110 ring-2 ring-[var(--plane-accent)] ring-offset-2 ring-offset-[var(--plane-surface)]"
-                        : "opacity-75 hover:opacity-100"
-                    }`}
-                    style={{ backgroundColor: preset }}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={creating || !name.trim()}
-              className="inline-flex h-7.5 items-center gap-1.5 rounded-lg bg-[var(--plane-accent)] px-3.5 text-xs font-medium text-white transition hover:bg-[var(--plane-accent-hover)] disabled:opacity-50"
-            >
-              {creating && <SpinnerIcon className="size-3" />}
-              <span>Create label</span>
-            </button>
-          </div>
-        </form>
-      )}
-
-      <div className="flex items-center justify-between gap-3">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filter labels..."
-          aria-label="Filter labels"
-          className="h-8 w-full max-w-xs rounded-lg border border-[var(--plane-border)] bg-[var(--plane-surface)] px-3 text-xs text-[var(--plane-text)] placeholder:text-[var(--plane-text-muted)] focus:border-[var(--plane-accent)] focus:outline-none"
-        />
-        <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--plane-text-muted)]">
-          {visibleLabels.length} {visibleLabels.length === 1 ? "label" : "labels"}
-        </span>
-      </div>
-
-      <div className="overflow-hidden rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)]">
-        {visibleLabels.length === 0 ? (
-          <p className="py-10 text-center text-xs text-[var(--plane-text-muted)]">
-            {search
-              ? "No labels match your filter."
-              : "No workspace labels created yet."}
-          </p>
-        ) : (
-          <div className="divide-y divide-[var(--plane-border)]/70">
-            {visibleLabels.map((label) => {
-              const isDeleting = deletingId === label.id;
-              const confirming = confirmDeleteId === label.id;
-              return (
-                <div
-                  key={label.id}
-                  className="group flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-[var(--plane-hover)]"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: label.color }}
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium text-[var(--plane-text)]">
-                        {label.name}
-                      </p>
-                      {label.description && (
-                        <p className="truncate text-xs text-[var(--plane-text-muted)]">
-                          {label.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    {typeof label.issues_count === "number" && (
-                      <span className="font-mono text-xs tabular-nums text-[var(--plane-text-muted)]">
-                        {label.issues_count}{" "}
-                        {label.issues_count === 1 ? "issue" : "issues"}
-                      </span>
-                    )}
-
-                    {confirming ? (
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          disabled={isDeleting}
-                          onClick={() => void handleDelete(label.id)}
-                          className="h-7 rounded-md bg-rose-600 px-2.5 text-[11px] font-medium text-white hover:bg-rose-500 disabled:opacity-50"
-                        >
-                          {isDeleting ? "Deleting..." : "Confirm"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="h-7 rounded-md border border-[var(--plane-border)] px-2 text-[11px] text-[var(--plane-text-secondary)]"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(label.id)}
-                        className="h-7 rounded-md px-2 text-xs text-[var(--plane-text-muted)] transition hover:bg-rose-500/10 hover:text-rose-500"
-                      >
-                        Delete
-                      </button>
                     )}
                   </div>
                 </div>
