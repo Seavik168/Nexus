@@ -289,7 +289,6 @@ export function SettingsFeaturePages({
 
   /* --------------------------- PROJECTS PAGES ----------------------------- */
   if (
-    pageId === "project_labels" ||
     pageId === "project_templates" ||
     pageId === "project_statuses" ||
     pageId === "project_updates"
@@ -299,22 +298,18 @@ export function SettingsFeaturePages({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-balance text-base font-semibold text-[var(--plane-text)]">
-              {pageId === "project_labels"
-                ? "Project labels"
-                : pageId === "project_templates"
-                  ? "Project templates"
-                  : pageId === "project_statuses"
-                    ? "Project statuses"
-                    : "Project updates"}
+              {pageId === "project_templates"
+                ? "Project templates"
+                : pageId === "project_statuses"
+                  ? "Project statuses"
+                  : "Project updates"}
             </h1>
             <p className="mt-1 text-pretty text-xs text-[var(--plane-text-muted)]">
-              {pageId === "project_labels"
-                ? "Categorize projects by track, quarter, or strategic theme."
-                : pageId === "project_templates"
-                  ? "Reusable project structures with default milestones and descriptions."
-                  : pageId === "project_statuses"
-                    ? "Lifecycle stages displayed across Projects list, board, and timeline views."
-                    : "Configure cadence and health reminders for active projects."}
+              {pageId === "project_templates"
+                ? "Reusable project structures with default milestones and descriptions."
+                : pageId === "project_statuses"
+                  ? "Lifecycle stages displayed across Projects list, board, and timeline views."
+                  : "Configure cadence and health reminders for active projects."}
             </p>
           </div>
           {onOpenAppSection && (
@@ -366,18 +361,11 @@ export function SettingsFeaturePages({
           </div>
         ) : (
           <div className="divide-y divide-[var(--plane-border)]/70 overflow-hidden rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)]">
-            {(pageId === "project_labels"
-              ? [
-                  { name: "Q1 Roadmap", meta: "Core quarterly commitments" },
-                  { name: "Infrastructure", meta: "Reliability, scaling, and backend services" },
-                  { name: "Design Polish", meta: "UI craft, accessibility, and motion" },
-                ]
-              : [
-                  { name: "Product Launch", meta: "Includes scope, launch checklist, and QA sign-off" },
-                  { name: "Architecture RFC", meta: "Includes design review, rollout plan, and benchmarks" },
-                  { name: "Quarterly Track", meta: "Includes milestone dates and weekly update cadence" },
-                ]
-            ).map((item) => (
+            {[
+              { name: "Product Launch", meta: "Includes scope, launch checklist, and QA sign-off" },
+              { name: "Architecture RFC", meta: "Includes design review, rollout plan, and benchmarks" },
+              { name: "Quarterly Track", meta: "Includes milestone dates and weekly update cadence" },
+            ].map((item) => (
               <div key={item.name} className="flex items-center justify-between gap-4 px-4 py-3.5">
                 <div>
                   <p className="text-[13px] font-medium text-[var(--plane-text)]">{item.name}</p>
